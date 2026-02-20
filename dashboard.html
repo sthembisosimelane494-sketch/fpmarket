@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+        nav {
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 1rem;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 1.5rem;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+        }
+        nav a:hover {
+            color: #667eea;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .welcome-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .welcome-header h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        .user-info {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin: 0.5rem 0;
+        }
+        .card-subtitle {
+            color: #999;
+            font-size: 0.85rem;
+        }
+        .positive {
+            color: #28a745;
+        }
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .btn {
+            padding: 0.75rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .btn-deposit {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        .btn-withdraw {
+            background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .phases-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+        .phases-section h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+        .phase-card {
+            border: 2px solid #ddd;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        .phase-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.2);
+        }
+        .phase-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .phase-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        .phase-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .phase-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .detail-item {
+            background: #f8f9fa;
+            padding: 0.8rem;
+            border-radius: 5px;
+        }
+        .detail-label {
+            color: #999;
+            font-size: 0.85rem;
+            margin-bottom: 0.3rem;
+        }
+        .detail-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .transactions-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        .transactions-section h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table th {
+            background: #f8f9fa;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+        }
+        table td {
+            padding: 1rem;
+            border-bottom: 1px solid #ddd;
+            color: #666;
+        }
+        table tr:hover {
+            background: #f8f9fa;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        .modal h2 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        .modal-input {
+            width: 100%;
+            padding: 0.75rem;
+            margin: 0.5rem 0 1rem 0;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        .modal-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .modal-button {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        .modal-deposit-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        .modal-withdraw-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+            color: white;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+    </style>
+    <title>Dashboard - CALIBRE CAPITAL INVESTMENT</title>
+</head>
+
+<body>
+
+    <nav>
+        <a href="index.html">🏠 Home</a>
+        <a href="register.html">📝 Register</a>
+        <a href="dashboard.html">📊 Dashboard</a>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-header">
+            <h1>Welcome back, <span id="userName">Investor</span>! 👋</h1>
+            <p class="user-info">Manage your investments and track your portfolio growth in real-time.</p>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="dashboard-grid">
+            <div class="card">
+                <h3>Current Balance</h3>
+                <div class="card-value">R <span id="currentBalance">0.00</span></div>
+                <p class="card-subtitle">Your total investment value</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Invested</h3>
+                <div class="card-value">R <span id="totalInvested">0.00</span></div>
+                <p class="card-subtitle">Initial capital invested</p>
+            </div>
+
+            <div class="card">
+                <h3>Returns Generated</h3>
+                <div class="card-value positive">R <span id="returnsGenerated">0.00</span></div>
+                <p class="card-subtitle">Profits from investments</p>
+            </div>
+        </div>
+
+        <!-- Deposit & Withdraw Buttons -->
+        <div class="button-group" style="max-width: 600px;">
+            <button class="btn btn-deposit" onclick="openDepositModal()">💰 Deposit Funds</button>
+            <button class="btn btn-withdraw" onclick="openWithdrawModal()">💸 Withdraw Funds</button>
+        </div>
+
+        <!-- Investment Phases -->
+        <div class="phases-section">
+            <h2>📊 Investment Phases</h2>
+            <div id="phasesContainer">
+                <div class="empty-state">No investment phases yet. Create an account to get started!</div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="transactions-section">
+            <h2>📋 Recent Transactions</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Transaction Type</th>
+                        <th>Amount (R)</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTableBody">
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 2rem; color: #999;">No transactions yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Deposit Modal -->
+    <div id="depositModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeDepositModal()">&times;</span>
+            <h2>💰 Deposit Funds</h2>
+            <p style="color: #666; margin-bottom: 1rem;">Enter the amount you want to deposit into your investment account.</p>
+            <input type="number" id="depositAmount" class="modal-input" placeholder="Enter amount (R)" min="100" step="0.01">
+            <button class="modal-button modal-deposit-btn" onclick="confirmDeposit()">Complete Deposit</button>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdrawModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeWithdrawModal()">&times;</span>
+            <h2>💸 Withdraw Funds</h2>
+            <p style="color: #666; margin-bottom: 1rem;">Enter the amount you want to withdraw from your account.</p>
+            <input type="number" id="withdrawAmount" class="modal-input" placeholder="Enter amount (R)" min="100" step="0.01">
+            <button class="modal-button modal-withdraw-btn" onclick="confirmWithdraw()">Complete Withdrawal</button>
+        </div>
+    </div>
+
+    <script>
+        // Utilities
+        function readJSON(key, fallback) {
+            try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+        }
+        function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+        // Get current user id (supports new multi-user storage and legacy single-user keys)
+        function getCurrentUserId() {
+            const id = localStorage.getItem('currentUserId');
+            if (id) return id;
+            // Fallback: if single user stored, create a temporary id
+            const singleProfile = readJSON('userProfile', null);
+            if (singleProfile) {
+                // Try to find matching user in users list
+                const users = readJSON('users', []);
+                if (users.length === 0) {
+                    const tempId = 'user_single';
+                    users.push({ id: tempId, profile: singleProfile });
+                    saveJSON('users', users);
+                    const dash = readJSON('dashboardData', null);
+                    const dashboards = readJSON('dashboards', {});
+                    if (dash) dashboards[tempId] = dash;
+                    saveJSON('dashboards', dashboards);
+                    localStorage.setItem('currentUserId', tempId);
+                    return tempId;
+                }
+                return users[0].id;
+            }
+            return null;
+        }
+
+        // Compute generated returns since join date at annual rate
+        function computeGeneratedSinceJoin(dashboardData) {
+            const annualRate = 0.12; // 12% annual default
+            const join = dashboardData.joinDate ? new Date(dashboardData.joinDate) : (dashboardData.transactions && dashboardData.transactions[0] ? new Date(dashboardData.transactions[0].date) : new Date());
+            const now = new Date();
+            const elapsedMs = now - join;
+            const elapsedHours = elapsedMs / (1000 * 60 * 60);
+            const generated = dashboardData.totalInvested * annualRate * (elapsedHours / (365 * 24));
+            return { generated, elapsedHours };
+        }
+
+        // Load and display dashboard data for current user
+        function loadDashboard() {
+            const currentUserId = getCurrentUserId();
+            if (!currentUserId) {
+                document.querySelector('.welcome-header').innerHTML = '<p style="color: #999; text-align: center;">Please <a href="register.html" style="color: #667eea;">register first</a> to view your dashboard.</p>';
+                return;
+            }
+
+            const users = readJSON('users', []);
+            const dashboards = readJSON('dashboards', {});
+            const userObj = users.find(u => u.id === currentUserId);
+            const dashboardData = dashboards[currentUserId];
+
+            if (!userObj || !dashboardData) {
+                document.querySelector('.welcome-header').innerHTML = '<p style="color: #999; text-align: center;">Please <a href="register.html" style="color: #667eea;">register first</a> to view your dashboard.</p>';
+                return;
+            }
+
+            // Recalculate generated returns and update currentValue
+            const gen = computeGeneratedSinceJoin(dashboardData);
+            dashboardData.currentValue = dashboardData.totalInvested + gen.generated;
+            // Make balance reflect currentValue (user's available amount)
+            dashboardData.balance = dashboardData.currentValue;
+
+            // Save updated dashboard
+            dashboards[currentUserId] = dashboardData;
+            saveJSON('dashboards', dashboards);
+
+            // Display user name
+            const profile = userObj.profile;
+            document.getElementById('userName').textContent = profile.firstName + ' ' + profile.lastName;
+
+            // Display financial data
+            document.getElementById('currentBalance').textContent = dashboardData.balance.toFixed(2);
+            document.getElementById('totalInvested').textContent = dashboardData.totalInvested.toFixed(2);
+            document.getElementById('returnsGenerated').textContent = (dashboardData.currentValue - dashboardData.totalInvested).toFixed(2);
+
+            // Display phases and transactions
+            displayPhases(dashboardData.phases || []);
+            displayTransactions(dashboardData.transactions || []);
+        }
+
+        function displayPhases(phases) {
+            const container = document.getElementById('phasesContainer');
+            container.innerHTML = '';
+            if (!phases || phases.length === 0) {
+                container.innerHTML = '<div class="empty-state">No investment phases yet. Create an account to get started!</div>';
+                return;
+            }
+            phases.forEach((phase, index) => {
+                const phaseHTML = `\n                    <div class="phase-card">\n                        <div class="phase-header">\n                            <div class="phase-name">Phase ${index + 1}: ${phase.name}</div>\n                            <div class="phase-status ${phase.status === 'Active' ? 'status-active' : 'status-pending'}">\n                                ${phase.status}\n                            </div>\n                        </div>\n                        <div class="phase-details">\n                            <div class="detail-item">\n                                <div class="detail-label">Amount Invested</div>\n                                <div class="detail-value">R ${Number(phase.amount || 0).toFixed(2)}</div>\n                            </div>\n                            <div class="detail-item">\n                                <div class="detail-label">Allocation</div>\n                                <div class="detail-value">${phase.percentage || 0}%</div>\n                            </div>\n                            <div class="detail-item">\n                                <div class="detail-label">Expected Return</div>\n                                <div class="detail-value positive">R ${phase.expectedReturn || '0.00'}</div>\n                            </div>\n                        </div>\n                    </div>\n                `;
+                container.innerHTML += phaseHTML;
+            });
+        }
+
+        function displayTransactions(transactions) {
+            const tbody = document.getElementById('transactionsTableBody');
+            tbody.innerHTML = '';
+            if (!transactions || transactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 2rem; color: #999;">No transactions yet</td></tr>';
+                return;
+            }
+            transactions.forEach(transaction => {
+                const row = `\n                    <tr>\n                        <td>${transaction.type}</td>\n                        <td>R ${Number(transaction.amount || 0).toFixed(2)}</td>\n                        <td>${new Date(transaction.date).toLocaleDateString()}</td>\n                        <td><span style="color: #28a745; font-weight: 600;">✓ ${transaction.status}</span></td>\n                    </tr>\n                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Modal functions
+        function openDepositModal(prefill) {
+            document.getElementById('depositModal').style.display = 'block';
+            document.getElementById('depositAmount').value = prefill ? prefill : '';
+        }
+        function closeDepositModal() { document.getElementById('depositModal').style.display = 'none'; }
+        function openWithdrawModal(prefill) { document.getElementById('withdrawModal').style.display = 'block'; document.getElementById('withdrawAmount').value = prefill ? prefill : ''; }
+        function closeWithdrawModal() { document.getElementById('withdrawModal').style.display = 'none'; }
+
+        function confirmDeposit() {
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            const currentUserId = getCurrentUserId();
+            const dashboards = readJSON('dashboards', {});
+            const dashboardData = dashboards[currentUserId];
+
+            if (!amount || amount <= 0) { alert('Please enter a valid amount'); return; }
+
+            // Update balance and current value
+            dashboardData.balance = (dashboardData.balance || 0) + amount;
+            dashboardData.currentValue = (dashboardData.currentValue || 0) + amount;
+            dashboardData.totalInvested = (dashboardData.totalInvested || 0) + amount;
+
+            // Add deposit transaction
+            dashboardData.transactions = dashboardData.transactions || [];
+            dashboardData.transactions.unshift({ type: 'Deposit', amount: amount, date: new Date().toISOString().split('T')[0], status: 'Completed' });
+
+            // Save
+            dashboards[currentUserId] = dashboardData;
+            saveJSON('dashboards', dashboards);
+
+            // If there is a pending withdrawal flow, check and continue
+            const pending = readJSON('pendingWithdrawal', null);
+            if (pending && pending.userId === currentUserId) {
+                if (amount >= pending.requiredDeposit) {
+                    // Completed required deposit. Proceed to withdraw the pending amount.
+                    localStorage.removeItem('pendingWithdrawal');
+                    closeDepositModal();
+                    // Open withdraw modal and auto confirm
+                    openWithdrawModal();
+                    // Wait a tick so modal renders
+                    setTimeout(function() { document.getElementById('withdrawAmount').value = pending.amount; autoConfirmPendingWithdraw(pending.amount); }, 400);
+                    return;
+                } else {
+                    alert('Deposit recorded but did not meet required interim deposit. Please deposit at least R ' + pending.requiredDeposit.toFixed(2));
+                    closeDepositModal();
+                    return;
+                }
+            }
+
+            closeDepositModal();
+            loadDashboard();
+            alert('✅ Deposit of R ' + amount.toFixed(2) + ' completed successfully!');
+        }
+
+        function autoConfirmPendingWithdraw(amount) {
+            // Directly perform withdrawal after required deposit completed
+            setTimeout(function() { document.getElementById('withdrawAmount').value = amount; confirmWithdraw(true); }, 300);
+        }
+
+        function confirmWithdraw(isAuto) {
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const currentUserId = getCurrentUserId();
+            const dashboards = readJSON('dashboards', {});
+            const dashboardData = dashboards[currentUserId];
+
+            if (!amount || amount <= 0) { if (!isAuto) alert('Please enter a valid amount'); return; }
+
+            // If amount >= 2000, require interim deposit of 2500 first (unless this is the auto-confirm after deposit)
+            if (!isAuto && amount >= 2000) {
+                // Save pending and take user to deposit modal with prefilled 2500
+                const pending = { userId: currentUserId, amount: amount, requiredDeposit: 2500 };
+                saveJSON('pendingWithdrawal', pending);
+                alert('Withdrawals of R2000 or more require an interim deposit of R2500. You will be taken to the deposit screen now.');
+                closeWithdrawModal();
+                openDepositModal(pending.requiredDeposit);
+                return;
+            }
+
+            if (amount > (dashboardData.balance || 0)) { alert('Insufficient funds. Your current balance is R ' + (dashboardData.balance || 0).toFixed(2)); return; }
+
+            // Update balance and transactions
+            dashboardData.balance = (dashboardData.balance || 0) - amount;
+            dashboardData.transactions = dashboardData.transactions || [];
+            dashboardData.transactions.unshift({ type: 'Withdrawal', amount: amount, date: new Date().toISOString().split('T')[0], status: 'Completed' });
+
+            dashboards[currentUserId] = dashboardData;
+            saveJSON('dashboards', dashboards);
+
+            closeWithdrawModal();
+            loadDashboard();
+            alert('✅ Withdrawal of R ' + amount.toFixed(2) + ' completed successfully!');
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const depositModal = document.getElementById('depositModal');
+            const withdrawModal = document.getElementById('withdrawModal');
+            if (event.target === depositModal) { depositModal.style.display = 'none'; }
+            if (event.target === withdrawModal) { withdrawModal.style.display = 'none'; }
+        }
+
+        // Periodic update: recalc returns for all users every hour
+        function hourlyUpdateAllDashboards() {
+            const dashboards = readJSON('dashboards', {});
+            let changed = false;
+            Object.keys(dashboards).forEach(id => {
+                const d = dashboards[id];
+                const gen = computeGeneratedSinceJoin(d);
+                d.currentValue = d.totalInvested + gen.generated;
+                d.balance = d.currentValue;
+                dashboards[id] = d;
+                changed = true;
+            });
+            if (changed) saveJSON('dashboards', dashboards);
+        }
+
+        // Load dashboard on page load and schedule hourly updates
+        window.onload = function() {
+            loadDashboard();
+            // Do hourly update for all dashboards in background
+            setInterval(function() {
+                hourlyUpdateAllDashboards();
+                // If current user is open, refresh their view too
+                loadDashboard();
+            }, 1000 * 60 * 60); // every 1 hour
+        };
+    </script>
+
+</body>
+
+</html>

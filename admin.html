@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin - CALIBRE CAPITAL INVESTMENT</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6fb; padding: 2rem; }
+        .card { background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.06); }
+        .admin-list { display:flex; gap:1rem; margin-bottom:1rem; }
+        .admin-item { padding:0.75rem 1rem; border-radius:8px; background:#fff; display:flex; align-items:center; gap:0.75rem; box-shadow:0 4px 12px rgba(0,0,0,0.04); }
+        .admin-icon { font-size:1.6rem; }
+        .login { max-width:420px; margin:2rem auto; }
+        label { display:block; margin:0.5rem 0 0.25rem; font-weight:600 }
+        input { width:100%; padding:0.6rem; border-radius:6px; border:1px solid #ddd }
+        button { margin-top:1rem; padding:0.6rem 1rem; border-radius:6px; border:none; background:#667eea; color:white; font-weight:700; cursor:pointer }
+        table { width:100%; border-collapse:collapse; margin-top:1rem }
+        th, td { padding:0.75rem; border-bottom:1px solid #eee; text-align:left }
+        th { background:#fafbff }
+        .top-nav { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem }
+        .logout { background:#e74c3c }
+    </style>
+</head>
+
+<body>
+    <div class="top-nav">
+        <h2>Admin Panel</h2>
+        <div>
+            <a href="index.html" style="margin-right:1rem;">Home</a>
+            <a href="register.html" style="margin-right:1rem;">Register</a>
+            <a href="dashboard.html">Dashboard</a>
+        </div>
+    </div>
+
+    <div id="loginSection" class="login card">
+        <h3>Admin Login</h3>
+        <p>Use one of the admin usernames and the shared password.</p>
+        <label for="adminUser">Username</label>
+        <input id="adminUser" placeholder="admin1, admin2, admin3, admin4">
+        <label for="adminPass">Password</label>
+        <input id="adminPass" type="password" placeholder="password">
+        <button onclick="adminLogin()">Sign In</button>
+        <p style="margin-top:.5rem;color:#666;font-size:.9rem">Username examples: <strong>admin1</strong>, <strong>admin2</strong>, <strong>admin3</strong>, <strong>admin4</strong>. Password: <strong>admin1user</strong></p>
+    </div>
+
+    <div id="panel" style="display:none;">
+        <div class="card" style="margin-bottom:1rem;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>
+                    <h3 style="margin:0">Administrators</h3>
+                    <p style="margin:0;color:#666">Logged in as <span id="adminNameDisplay"></span></p>
+                </div>
+                <button class="logout" onclick="logout()" style="padding:.6rem 1rem;border-radius:6px;color:white;border:none;cursor:pointer">Log out</button>
+            </div>
+            <div class="admin-list" id="adminsContainer" style="margin-top:1rem"></div>
+        </div>
+
+        <div class="card">
+            <h3>All Registered Clients</h3>
+            <p style="color:#666;margin-top:0">Below are all clients registered on this browser instance.</p>
+            <div id="clientsSummary"></div>
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>Age</th><th>Province</th><th>Total Invested (R)</th><th>Current Value (R)</th><th>Joined</th></tr>
+                </thead>
+                <tbody id="clientsTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const admins = [
+            { username: 'admin1', label: 'Admin 1', icon: '🛡️' },
+            { username: 'admin2', label: 'Admin 2', icon: '👩‍💼' },
+            { username: 'admin3', label: 'Admin 3', icon: '👨‍💼' },
+            { username: 'admin4', label: 'Admin 4', icon: '⭐' }
+        ];
+        const ADMIN_PASSWORD = 'admin1user';
+
+        function adminLogin() {
+            const user = (document.getElementById('adminUser').value || '').trim().toLowerCase();
+            const pass = document.getElementById('adminPass').value || '';
+            if (!admins.find(a => a.username === user) || pass !== ADMIN_PASSWORD) { alert('Invalid admin credentials'); return; }
+            // Show panel
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('panel').style.display = 'block';
+            document.getElementById('adminNameDisplay').textContent = user;
+            renderAdmins();
+            renderClients();
+        }
+
+        function logout() { document.getElementById('panel').style.display = 'none'; document.getElementById('loginSection').style.display = 'block'; }
+
+        function renderAdmins() {
+            const container = document.getElementById('adminsContainer'); container.innerHTML = '';
+            admins.forEach(a => {
+                const el = document.createElement('div'); el.className = 'admin-item';
+                el.innerHTML = `<div class="admin-icon">${a.icon}</div><div><strong>${a.label}</strong><div style="color:#666;font-size:.9rem">${a.username}</div></div>`;
+                container.appendChild(el);
+            });
+        }
+
+        function renderClients() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const dashboards = JSON.parse(localStorage.getItem('dashboards') || '{}');
+            const tbody = document.getElementById('clientsTableBody'); tbody.innerHTML = '';
+            if (users.length === 0) { document.getElementById('clientsSummary').innerHTML = '<p style="color:#666">No clients registered yet.</p>'; return; }
+            document.getElementById('clientsSummary').innerHTML = `<p style="color:#666">Total clients: <strong>${users.length}</strong></p>`;
+            users.forEach(u => {
+                const p = u.profile || {};
+                const d = dashboards[u.id] || {};
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${p.firstName || ''} ${p.lastName || ''}</td><td>${p.age || ''}</td><td>${p.province || ''}</td><td>R ${Number(d.totalInvested||0).toFixed(2)}</td><td>R ${Number(d.currentValue||0).toFixed(2)}</td><td>${d.joinDate || (d.transactions && d.transactions[0] ? d.transactions[0].date : '')}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+    </script>
+
+</body>
+
+</html>
